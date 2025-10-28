@@ -27,7 +27,16 @@ export function parseDateString(dateStr: string): Date {
   return parsed.toDate();
 }
 
-export function getDateRange(from?: string, to?: string, date?: string): DateRange {
+export function getDateRange(from?: string, to?: string, date?: string, hours?: number): DateRange {
+  // If hours is specified, use it to calculate the date range from current time
+  if (hours !== undefined) {
+    const now = dayjs();
+    return {
+      from: now.subtract(hours, 'hour').toDate(),
+      to: now.toDate(),
+    };
+  }
+
   if (date) {
     const targetDate = parseDateString(date);
     return {

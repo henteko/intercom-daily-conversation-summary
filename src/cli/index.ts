@@ -19,6 +19,7 @@ program
   .option('-d, --date <date>', 'Specific date (YYYY-MM-DD, "today", or "yesterday")')
   .option('--from <date>', 'Start date (YYYY-MM-DD)')
   .option('--to <date>', 'End date (YYYY-MM-DD)')
+  .option('--hours <hours>', 'Number of hours back from now to include conversations', parseInt)
   .option('-f, --format <format>', 'Output format (text, json, markdown)', 'text')
   .option('-o, --output <file>', 'Output file path (optional, defaults to stdout)')
   .option('-t, --tags <tags>', 'Filter by tags (comma-separated)')
@@ -34,6 +35,7 @@ program
         date: options.date,
         from: options.from,
         to: options.to,
+        hours: options.hours,
         format: options.format as OutputFormat,
         output: options.output,
         tags: options.tags ? options.tags.split(',').map((tag: string) => tag.trim()) : undefined,
@@ -44,6 +46,18 @@ program
       if (cliOptions.date && (cliOptions.from || cliOptions.to)) {
         console.error('Error: Cannot use --date with --from or --to');
         process.exit(1);
+      }
+
+      // Validate hours option
+      if (cliOptions.hours !== undefined) {
+        if (cliOptions.date || cliOptions.from || cliOptions.to) {
+          console.error('Error: Cannot use --hours with --date, --from, or --to');
+          process.exit(1);
+        }
+        if (cliOptions.hours <= 0) {
+          console.error('Error: --hours must be a positive number');
+          process.exit(1);
+        }
       }
 
       // Create controller and generate summary
@@ -69,6 +83,7 @@ program
   .option('-d, --date <date>', 'Specific date (YYYY-MM-DD, "today", or "yesterday")')
   .option('--from <date>', 'Start date (YYYY-MM-DD)')
   .option('--to <date>', 'End date (YYYY-MM-DD)')
+  .option('--hours <hours>', 'Number of hours back from now to include conversations', parseInt)
   .option('-t, --tags <tags>', 'Filter by tags (comma-separated)')
   .option('-s, --state <state>', 'Filter by state (open, closed, all)', 'all')
   .action(async (options) => {
@@ -82,6 +97,7 @@ program
         date: options.date,
         from: options.from,
         to: options.to,
+        hours: options.hours,
         tags: options.tags ? options.tags.split(',').map((tag: string) => tag.trim()) : undefined,
         state: options.state,
       };
@@ -90,6 +106,18 @@ program
       if (cliOptions.date && (cliOptions.from || cliOptions.to)) {
         console.error('Error: Cannot use --date with --from or --to');
         process.exit(1);
+      }
+
+      // Validate hours option
+      if (cliOptions.hours !== undefined) {
+        if (cliOptions.date || cliOptions.from || cliOptions.to) {
+          console.error('Error: Cannot use --hours with --date, --from, or --to');
+          process.exit(1);
+        }
+        if (cliOptions.hours <= 0) {
+          console.error('Error: --hours must be a positive number');
+          process.exit(1);
+        }
       }
 
       // Create controller and count conversations

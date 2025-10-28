@@ -19,7 +19,7 @@ export class SummaryController {
   async generateDailySummary(options: CLIOptions): Promise<GeminiSummaryResponse> {
     try {
       // Parse date range
-      const dateRange = getDateRange(options.from, options.to, options.date);
+      const dateRange = getDateRange(options.from, options.to, options.date, options.hours);
 
       console.log(
         `Fetching conversations from ${formatDate(dateRange.from)} to ${formatDate(dateRange.to)}...`
@@ -67,7 +67,7 @@ export class SummaryController {
 
   async getConversationsCount(options: CLIOptions): Promise<number> {
     try {
-      const dateRange = getDateRange(options.from, options.to, options.date);
+      const dateRange = getDateRange(options.from, options.to, options.date, options.hours);
 
       const conversations = await this.intercomService.getConversationsByDateRange(
         dateRange.from,

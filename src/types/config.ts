@@ -13,6 +13,7 @@ export interface CLIOptions {
   date?: string;
   from?: string;
   to?: string;
+  hours?: number;
   format?: 'text' | 'json' | 'markdown';
   output?: string;
   tags?: string[];

@@ -104,10 +104,13 @@ npm run dev -- generate [options]
 - `-d, --date <date>` - 特定の日付を指定（YYYY-MM-DD、"today"、"yesterday"）
 - `--from <date>` - 開始日（YYYY-MM-DD）
 - `--to <date>` - 終了日（YYYY-MM-DD）
+- `--hours <hours>` - 現時点から何時間前までの会話を対象とするか（例: 24で過去24時間）
 - `-f, --format <format>` - 出力形式（text、json、markdown）デフォルト: text
 - `-o, --output <file>` - 出力ファイルパス（指定しない場合は標準出力）
 - `-t, --tags <tags>` - タグでフィルタ（カンマ区切り）
 - `-s, --state <state>` - ステータスでフィルタ（open、closed、all）デフォルト: all
+
+**注意:** `--hours`オプションは`--date`、`--from`、`--to`と併用できません。
 
 **使用例:**
 
@@ -124,6 +127,12 @@ npm run dev -- generate --date 2025-10-20
 # 日付範囲を指定
 npm run dev -- generate --from 2025-10-20 --to 2025-10-26
 
+# 過去24時間の会話のサマリーを生成
+npm run dev -- generate --hours 24
+
+# 過去12時間の会話のサマリーを生成
+npm run dev -- generate --hours 12
+
 # Markdown形式で出力
 npm run dev -- generate --date today --format markdown
 
@@ -138,6 +147,9 @@ npm run dev -- generate --date today --state open
 
 # JSON形式でファイルに保存
 npm run dev -- generate --date today --format json --output summary.json
+
+# 過去48時間の会話をMarkdown形式でファイルに保存
+npm run dev -- generate --hours 48 --format markdown --output summary.md
 ```
 
 #### `count` - 会話数のカウント
@@ -153,8 +165,11 @@ npm run dev -- count [options]
 - `-d, --date <date>` - 特定の日付を指定
 - `--from <date>` - 開始日
 - `--to <date>` - 終了日
+- `--hours <hours>` - 現時点から何時間前までの会話を対象とするか
 - `-t, --tags <tags>` - タグでフィルタ
 - `-s, --state <state>` - ステータスでフィルタ
+
+**注意:** `--hours`オプションは`--date`、`--from`、`--to`と併用できません。
 
 **使用例:**
 
@@ -164,6 +179,12 @@ npm run dev -- count --date today
 
 # 日付範囲でカウント
 npm run dev -- count --from 2025-10-20 --to 2025-10-26
+
+# 過去24時間の会話数をカウント
+npm run dev -- count --hours 24
+
+# 過去12時間のオープンな会話のみカウント
+npm run dev -- count --hours 12 --state open
 ```
 
 ## 出力形式
