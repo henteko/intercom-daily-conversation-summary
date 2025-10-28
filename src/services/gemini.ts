@@ -57,13 +57,27 @@ export class GeminiService {
 
     let prompt = `You are a helpful assistant that analyzes customer support conversations and creates daily summaries.
 
-Please analyze the following ${conversationCount} customer support conversations and provide a comprehensive daily summary in ${language}.
+Please analyze the following ${conversationCount} conversations.
+
+**CRITICAL FILTERING REQUIREMENT:**
+You MUST ONLY include INBOUND customer support inquiries from existing product users or customers who need help.
+EXCLUDE ALL of the following:
+- Outbound sales/marketing emails or cold outreach
+- Webinar invitations or event promotions
+- Partnership proposals or business development inquiries
+- Recruitment or job-related messages
+- Newsletter subscriptions or marketing content
+- Internal team communications or DMs
+- Test messages or automated system messages
+- Any message that is NOT a customer seeking support/help with your product
+
+After strictly filtering, provide a comprehensive daily summary in ${language} of ONLY the genuine customer support inquiries.
 
 ${conversationsText}
 
 Please provide your analysis in the following JSON format:
 {
-  "summary": "A comprehensive summary of the day's conversations (2-3 paragraphs)",
+  "summary": "A comprehensive summary of the day's customer support inquiries (2-3 paragraphs). If there are no genuine customer support inquiries after filtering, state this explicitly.",
   "keyTopics": [
     {"topic": "topic description", "conversationIds": ["conv_id_1", "conv_id_2"]},
     ...
@@ -79,11 +93,20 @@ Please provide your analysis in the following JSON format:
 }
 
 Guidelines:
-- Summary should be concise but comprehensive
-- Key topics should highlight the main themes discussed, with references to the conversation IDs where these topics appear
-- Urgent issues should identify critical problems requiring immediate attention, with conversation IDs
-- Trends should identify patterns or recurring themes, with conversation IDs showing the pattern
-- For each topic/issue/trend, include the conversation IDs (from the "ID:" field above) that are relevant to that item
+- **CRITICAL: This is a CUSTOMER SUPPORT summary. Only analyze INBOUND support requests from existing customers/users.**
+- **EXCLUDE ALL outbound messages:** sales emails, marketing campaigns, webinar invitations, partnership proposals, recruitment messages
+- **EXCLUDE ALL non-support inquiries:** Even if from external parties, exclude anything not asking for product support
+- A valid customer support inquiry MUST:
+  - Be from an existing customer or product user (not a sales prospect)
+  - Ask for help, report a problem, or request information about the product
+  - Seek technical support, account assistance, or product guidance
+- Valid examples: "How do I migrate my plan?", "I'm getting an error when...", "Can you help me understand this feature?", "I want to cancel my subscription"
+- Invalid examples: "Would you like to try our service?", "Invitation to our webinar", "Partnership opportunity", "We offer M&A services"
+- Summary should focus ONLY on actual customer support needs and issues
+- If after filtering there are fewer than 3 genuine support inquiries, explicitly state the actual count
+- Key topics, urgent issues, and trends should ONLY include customer support themes
+- **IMPORTANT: Each conversation ID should appear only ONCE across all topics/issues/trends. Remove any duplicate conversation IDs.**
+- For each topic/issue/trend, list only unique, relevant conversation IDs
 - All text should be in ${language}`;
 
     if (options?.focusPoints && options.focusPoints.length > 0) {
@@ -133,19 +156,24 @@ ${messagesText}
 
       const parsed = JSON.parse(jsonMatch[0]);
 
-      // Helper function to normalize topic items
+      // Helper function to normalize topic items and remove duplicate conversation IDs
       const normalizeTopicArray = (arr: any[]): Array<{ topic: string; conversationIds: string[] }> => {
         if (!Array.isArray(arr)) return [];
 
-        return arr.map((item) => {
+        return arr.map((item): { topic: string; conversationIds: string[] } => {
           // If item is a string, convert to object format
           if (typeof item === 'string') {
             return { topic: item, conversationIds: [] };
           }
           // If item is already an object, ensure it has the right structure
+          const conversationIds = Array.isArray(item.conversationIds) ? item.conversationIds : [];
+          // Remove duplicates from conversation IDs within each topic
+          const stringIds = conversationIds.map((id: any) => String(id));
+          const uniqueConversationIds: string[] = Array.from(new Set(stringIds));
+
           return {
             topic: item.topic || String(item),
-            conversationIds: Array.isArray(item.conversationIds) ? item.conversationIds : [],
+            conversationIds: uniqueConversationIds,
           };
         });
       };
